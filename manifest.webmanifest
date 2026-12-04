@@ -1,0 +1,26 @@
+{
+  "name": "2027 日厝｜每日語錄日曆",
+  "short_name": "2027 日厝",
+  "description": "屬於自己的 2027 手機版每日語錄日曆，支援離線閱讀、月曆回顧牆、自訂編輯與 iOS Scriptable 桌面小工具。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
+  "lang": "zh-Hant",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

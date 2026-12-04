@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2027 日厝｜每日語錄日曆</title>
+
+  <!-- iOS Web App / PWA -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="2027 日厝" />
+  <meta name="theme-color" content="#FAF7F2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <!-- Editorial Traditional Chinese Fonts (with Songti TC / PingFang TC offline fallback) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand-lockup">
+        <span class="brand-year">2027</span>
+        <div class="brand-titles">
+          <h1>日厝語錄曆</h1>
+          <p id="headerSubtitle">Daily Quotes Calendar</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnModePill" class="mode-pill" type="button" title="切換解鎖模式">
+          <span class="mode-dot"></span>
+          <span id="modePillText">自由預覽</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views -->
+    <main class="main-content">
+      <!-- VIEW 1: TODAY / DAILY CARD -->
+      <section id="viewToday" class="view active" aria-label="每日語錄卡片">
+        <div class="date-strip">
+          <button id="btnPrevDay" class="icon-btn" type="button" aria-label="前一天">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button id="btnJumpToday" class="date-jump-btn" type="button">
+            <span id="stripDateLabel">2027 / 01 / 01</span>
+            <span id="stripTodayBadge" class="today-badge hidden">今日</span>
+          </button>
+          <button id="btnNextDay" class="icon-btn" type="button" aria-label="下一天">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <!-- Hero Daily Quote Card -->
+        <div class="card-stage" id="cardStage">
+          <article id="dailyCard" class="quote-card" tabindex="0">
+            <img id="cardBgImg" class="card-bg-img" src="assets/backgrounds/bg-twilight-lake.jpg" alt="" />
+            <div class="card-vignette"></div>
+
+            <div class="card-inner">
+              <!-- Top 3-Column Metadata -->
+              <div class="card-meta-row">
+                <div class="meta-col meta-left">
+                  <span id="cardMonthZh">一月</span>
+                </div>
+                <div class="meta-col meta-center">
+                  <span id="cardWeekdayZh">星期五</span>
+                  <span id="cardLunarZh" class="lunar-text">冬月廿四</span>
+                </div>
+                <div class="meta-col meta-right">
+                  <span id="cardSerial">001</span>
+                </div>
+              </div>
+
+              <div class="card-divider"></div>
+
+              <!-- Center Focal Block -->
+              <div class="card-body">
+                <div id="cardDayNumber" class="card-day-num">01</div>
+                <h2 id="cardTitle" class="card-theme-title">把心安放在當下</h2>
+                <p id="cardQuote" class="card-quote-text">
+                  新的一年不必急著奔跑，先把呼吸放慢，讓去年的疲憊在冬日清晨裡輕輕落定。
+                </p>
+              </div>
+
+              <!-- Footer Attribution -->
+              <footer class="card-footer">
+                <span id="cardAuthor">2027 日厝手札</span>
+                <span id="cardSource"></span>
+              </footer>
+            </div>
+
+            <!-- Locked Veil (only when date-gated mode is ON and date > current effective date) -->
+            <div id="cardLockVeil" class="card-lock-veil hidden">
+              <div class="lock-box">
+                <div class="lock-icon">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <p id="lockHeading" class="lock-heading">將於 2027/09/13 解鎖</p>
+                <p id="lockSubtext" class="lock-subtext">每日清晨開啟屬於那一天的文字，讓期待保留一點呼吸的距離。</p>
+                <button id="btnUnlockPreview" class="btn-soft-light" type="button">切換為自由預覽模式</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Card Quick Actions -->
+        <div class="card-actions-bar">
+          <button id="btnFavorite" class="action-chip" type="button">
+            <svg class="heart-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            <span id="btnFavoriteLabel">收藏</span>
+          </button>
+          <button id="btnEditCard" class="action-chip" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            <span>自訂此日</span>
+          </button>
+          <button id="btnExportPng" class="action-chip" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>存成圖卡</span>
+          </button>
+        </div>
+
+        <!-- Personal Daily Micro-Journal -->
+        <div class="journal-card">
+          <div class="journal-header">
+            <span class="journal-title">今日小記</span>
+            <span id="journalStatus" class="journal-status">自動儲存於本機</span>
+          </div>
+          <textarea id="journalInput" class="journal-textarea" rows="2" placeholder="替這一天留下一句自己的註解或心情⋯"></textarea>
+        </div>
+      </section>
+
+      <!-- VIEW 2: CALENDAR & ARCHIVE WALL -->
+      <section id="viewCalendar" class="view" aria-label="月曆與回顧牆">
+        <div class="calendar-controls">
+          <div id="monthStrip" class="month-strip" role="tablist" aria-label="選擇月份"></div>
+          <div class="calendar-subtoolbar">
+            <div class="filter-pills">
+              <button class="filter-pill active" data-filter="all" type="button">全部</button>
+              <button class="filter-pill" data-filter="favorites" type="button">收藏</button>
+              <button class="filter-pill" data-filter="notes" type="button">有筆記</button>
+              <button class="filter-pill" data-filter="edited" type="button">已自訂</button>
+            </div>
+            <div class="layout-switch">
+              <button id="btnLayoutGrid" class="layout-btn active" type="button" title="月曆格線">月曆</button>
+              <button id="btnLayoutWall" class="layout-btn" type="button" title="卡片回顧牆">回顧牆</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Monthly Calendar Grid -->
+        <div id="calendarGridPanel" class="calendar-grid-panel">
+          <div class="weekday-header">
+            <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+          </div>
+          <div id="calendarDaysGrid" class="calendar-days-grid"></div>
+        </div>
+
+        <!-- Visual Archive Wall -->
+        <div id="archiveWallPanel" class="archive-wall-panel hidden">
+          <div id="archiveWallGrid" class="archive-wall-grid"></div>
+          <div id="archiveEmptyState" class="empty-state hidden">
+            這個篩選條件下還沒有卡片，試試看點選其他月份或切換為「全部」。
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: CUSTOM STUDIO & IPHONE WIDGET GUIDE -->
+      <section id="viewStudio" class="view" aria-label="自訂與 iPhone 小工具">
+        <div class="studio-stack">
+          <!-- Mode & Date Simulation -->
+          <div class="panel-card">
+            <h3 class="panel-title">解鎖模式與日期設定</h3>
+            <p class="panel-desc">模擬原版「每日依日期解鎖」的儀式感，或開啟自由預覽隨時查看與編輯整年度 365 天。</p>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">依 2027 真實日期解鎖</div>
+                <div class="setting-hint">關閉時可自由瀏覽全年 365 張卡片</div>
+              </div>
+              <label class="switch">
+                <input id="toggleDateGate" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">測試用基準日期</div>
+                <div class="setting-hint">目前系統為 2026 年，可指定模擬日期測試解鎖效果</div>
+              </div>
+              <input id="simDateInput" class="date-input" type="date" min="2027-01-01" max="2027-12-31" />
+            </div>
+            <div class="inline-btn-row">
+              <button id="btnClearSimDate" class="btn-outline" type="button">使用系統真實日期</button>
+            </div>
+          </div>
+
+          <!-- Batch Import / Export -->
+          <div class="panel-card">
+            <h3 class="panel-title">批量匯入與備份（JSON / CSV）</h3>
+            <p class="panel-desc">想把 365 天換成自己蒐集的語錄或照片嗎？可以下載 CSV 用 Excel / Numbers 編輯後一次匯入，或匯出完整 JSON 給 iPhone 小工具使用。</p>
+            <div class="studio-btn-grid">
+              <button id="btnExportJson" class="btn-primary-soft" type="button">匯出 quotes-2027.json</button>
+              <button id="btnExportCsv" class="btn-outline" type="button">匯出 CSV 表格範本</button>
+              <label class="btn-outline file-upload-btn">
+                匯入 JSON / CSV
+                <input id="importDataInput" type="file" accept=".json,.csv,application/json,text/csv" hidden />
+              </label>
+              <button id="btnResetCustom" class="btn-danger-soft" type="button">恢復預設內容</button>
+            </div>
+          </div>
+
+          <!-- iPhone PWA + Scriptable Widget Guide -->
+          <div class="panel-card">
+            <h3 class="panel-title">安裝到 iPhone 主畫面與桌面小工具</h3>
+            <div class="guide-steps">
+              <div class="guide-step">
+                <span class="step-badge">1</span>
+                <div>
+                  <strong>把日曆變成 iPhone App（PWA）</strong>
+                  <p>將這份資料夾部署到免費靜態空間（如 GitHub Pages、Cloudflare Pages 或 Vercel）取得 <code>https://</code> 網址，在 iPhone Safari 開啟後點底部分享鍵 → <strong>「加入主畫面」</strong>，即可全螢幕離線使用。</p>
+                </div>
+              </div>
+              <div class="guide-step">
+                <span class="step-badge">2</span>
+                <div>
+                  <strong>設定 iPhone 桌面小工具（Scriptable）</strong>
+                  <p>在 App Store 下載免費的 <strong>Scriptable</strong>，把專案裡的 <code>widget/2027-WarmCalendar-Scriptable.js</code> 匯入 Scriptable（或點下方按鈕直接複製腳本）。長按 iPhone 桌面 → 加入 Scriptable 小工具（支援小 2×2、中 4×2、大 4×4 三種尺寸）。</p>
+                </div>
+              </div>
+              <div class="guide-step">
+                <span class="step-badge">3</span>
+                <div>
+                  <strong>連結你的語錄資料來源</strong>
+                  <p>在 Scriptable 腳本頂端將 <code>CALENDAR_BASE_URL</code> 改成你的網站網址（或直接將 <code>quotes-2027.json</code> 存入 iCloud Drive 的 <code>Scriptable/</code> 資料夾離線讀取），點擊桌面小工具就會直接開啟當日網頁卡片。</p>
+                </div>
+              </div>
+            </div>
+            <div class="studio-btn-grid">
+              <button id="btnCopyWidgetScript" class="btn-primary-soft" type="button">複製 Scriptable 小工具腳本</button>
+              <a class="btn-outline" href="widget/2027-WarmCalendar-Scriptable.js" download="2027-WarmCalendar-Scriptable.js">下載 .js 腳本檔</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Tab Navigation -->
+    <nav class="bottom-nav" aria-label="主導覽列">
+      <button class="nav-item active" data-view="today" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>今日</span>
+      </button>
+      <button class="nav-item" data-view="calendar" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>月曆牆</span>
+      </button>
+      <button class="nav-item" data-view="studio" type="button">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>自訂與小工具</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Daily Card Editor Bottom Sheet -->
+  <div id="editorBackdrop" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editorSheetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-handle"></div>
+      <div class="sheet-header">
+        <h3 id="editorSheetTitle">自訂這一天</h3>
+        <button id="btnCloseEditor" class="icon-btn" type="button" aria-label="關閉">✕</button>
+      </div>
+      <form id="editorForm" class="editor-form">
+        <div class="form-field">
+          <label for="editTitle">主題小標</label>
+          <input id="editTitle" type="text" maxlength="28" required />
+        </div>
+        <div class="form-field">
+          <label for="editQuote">每日語錄</label>
+          <textarea id="editQuote" rows="4" maxlength="200" required></textarea>
+        </div>
+        <div class="form-row-2">
+          <div class="form-field">
+            <label for="editAuthor">作者</label>
+            <input id="editAuthor" type="text" maxlength="30" />
+          </div>
+          <div class="form-field">
+            <label for="editSource">書名／出處</label>
+            <input id="editSource" type="text" maxlength="36" placeholder="例如：內在整理" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label>氛圍背景</label>
+          <div id="scenePicker" class="scene-picker"></div>
+          <div class="custom-photo-row">
+            <label class="btn-outline file-upload-btn">
+              從手機相簿上傳照片
+              <input id="customPhotoInput" type="file" accept="image/*" hidden />
+            </label>
+            <button id="btnClearPhoto" class="btn-text hidden" type="button">移除自訂照片</button>
+          </div>
+        </div>
+        <div class="sheet-footer">
+          <button id="btnRestoreDay" class="btn-outline" type="button">還原此日預設</button>
+          <button class="btn-primary-soft" type="submit">儲存變更</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
