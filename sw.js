@@ -1,4 +1,4 @@
-const CACHE_NAME = 'richu-2027-v4';
+const CACHE_NAME = 'richu-2027-v5';
 
 const PRECACHE_URLS = [
   './',

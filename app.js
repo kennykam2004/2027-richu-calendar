@@ -8,6 +8,9 @@ const STORAGE_KEYS = {
 const PHOTO_DB_NAME = 'richu2027_photos';
 const PHOTO_STORE = 'dayPhotos';
 
+const MIN_DATE = '2026-12-01';
+const MAX_DATE = '2027-12-31';
+
 const state = {
   baseData: null,
   daysByDate: new Map(),
@@ -18,11 +21,11 @@ const state = {
     dateGated: false,
     simDate: ''
   },
-  selectedDate: '2027-01-01',
-  calendarMonth: 1,
+  selectedDate: '2026-12-04',
+  calendarMonthKey: '2026-12',
   calendarFilter: 'all',
   calendarLayout: 'grid',
-  editorSceneId: 'bg-twilight-lake',
+  editorSceneId: 'daily-unique',
   editorCustomPhotoUrl: null,
   pendingCustomPhotoFile: null,
   clearCustomPhotoFlag: false
@@ -154,9 +157,8 @@ function getInitialSelectedDate() {
   if (state.daysByDate.has(eff)) {
     return eff;
   }
-  // If today is in 2026 before 2027-01-01, start on 2027-01-01
-  if (eff < '2027-01-01') return '2027-01-01';
-  return '2027-12-31';
+  if (eff < MIN_DATE) return MIN_DATE;
+  return MAX_DATE;
 }
 
 function isDateLocked(dateStr) {
@@ -184,8 +186,8 @@ function shiftDate(dateStr, deltaDays) {
   const [y, m, d] = dateStr.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
   const next = dt.toISOString().slice(0, 10);
-  if (next < '2027-01-01') return '2027-01-01';
-  if (next > '2027-12-31') return '2027-12-31';
+  if (next < MIN_DATE) return MIN_DATE;
+  if (next > MAX_DATE) return MAX_DATE;
   return next;
 }
 
@@ -224,6 +226,7 @@ async function renderDailyCard() {
   if (!day) return;
 
   const effToday = getEffectiveTodayIso();
+  document.getElementById('brandYear').textContent = String(day.year || day.date.slice(0, 4));
   document.getElementById('stripDateLabel').textContent = day.date.replaceAll('-', ' / ');
   document.getElementById('stripTodayBadge').classList.toggle('hidden', day.date !== effToday);
 
@@ -274,13 +277,13 @@ async function renderDailyCard() {
 function renderMonthStrip() {
   const strip = document.getElementById('monthStrip');
   strip.innerHTML = '';
-  for (let m = 1; m <= 12; m++) {
+  for (const mInfo of state.baseData.months) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `month-chip${state.calendarMonth === m ? ' active' : ''}`;
-    btn.textContent = `${m}月`;
+    btn.className = `month-chip${state.calendarMonthKey === mInfo.key ? ' active' : ''}`;
+    btn.textContent = mInfo.label;
     btn.addEventListener('click', () => {
-      state.calendarMonth = m;
+      state.calendarMonthKey = mInfo.key;
       renderCalendarView();
     });
     strip.appendChild(btn);
@@ -298,7 +301,7 @@ function renderCalendarView() {
   renderMonthStrip();
 
   const monthDays = state.baseData.days
-    .filter((d) => d.month === state.calendarMonth)
+    .filter((d) => d.monthKey === state.calendarMonthKey)
     .map((d) => getMergedDay(d.date));
 
   const gridPanel = document.getElementById('calendarGridPanel');
@@ -310,7 +313,8 @@ function renderCalendarView() {
   if (isGrid) {
     const gridEl = document.getElementById('calendarDaysGrid');
     gridEl.innerHTML = '';
-    const firstDt = new Date(Date.UTC(2027, state.calendarMonth - 1, 1));
+    const [calYear, calMonth] = state.calendarMonthKey.split('-').map(Number);
+    const firstDt = new Date(Date.UTC(calYear, calMonth - 1, 1));
     const leadingBlanks = firstDt.getUTCDay();
 
     for (let i = 0; i < leadingBlanks; i++) {
@@ -761,7 +765,7 @@ function switchView(viewName) {
 
   if (viewName === 'calendar') {
     const day = state.daysByDate.get(state.selectedDate);
-    if (day) state.calendarMonth = day.month;
+    if (day) state.calendarMonthKey = day.monthKey;
     renderCalendarView();
   }
 }
@@ -800,7 +804,7 @@ function wireEvents() {
   });
   document.getElementById('btnJumpToday').addEventListener('click', () => {
     const eff = getEffectiveTodayIso();
-    state.selectedDate = state.daysByDate.has(eff) ? eff : '2027-01-01';
+    state.selectedDate = state.daysByDate.has(eff) ? eff : MIN_DATE;
     renderDailyCard();
     showToast(`已跳轉至 ${state.selectedDate}`);
   });
@@ -1011,7 +1015,7 @@ function wireEvents() {
 // ---------------- Bootstrap ----------------
 async function init() {
   loadLocalState();
-  const res = await fetch('data/quotes-2027.json?v=4', { cache: 'no-cache' });
+  const res = await fetch('data/quotes-2027.json?v=5', { cache: 'no-cache' });
   state.baseData = await res.json();
   state.daysByDate = new Map(state.baseData.days.map((d) => [d.date, d]));
   state.selectedDate = getInitialSelectedDate();

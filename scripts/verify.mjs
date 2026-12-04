@@ -10,14 +10,15 @@ const dates = new Set(data.days.map((d) => d.date));
 const quotes = new Set(data.days.map((d) => d.quote));
 const images = new Set(data.days.map((d) => d.image));
 
-if (data.days.length !== 365 || dates.size !== 365) {
+const EXPECTED_DAYS = 396; // 2026-12 (31) + 2027 (365)
+if (data.days.length !== EXPECTED_DAYS || dates.size !== EXPECTED_DAYS) {
   throw new Error(`Invalid days count: ${data.days.length}`);
 }
-if (quotes.size !== 365) {
+if (quotes.size !== EXPECTED_DAYS) {
   throw new Error(`Duplicate quotes found: ${quotes.size}`);
 }
-if (images.size !== 365) {
-  throw new Error(`Expected 365 unique daily images, got ${images.size}`);
+if (images.size !== EXPECTED_DAYS) {
+  throw new Error(`Expected ${EXPECTED_DAYS} unique daily images, got ${images.size}`);
 }
 for (const img of images) {
   if (!fs.existsSync(img)) {

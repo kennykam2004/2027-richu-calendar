@@ -99,8 +99,7 @@ function pickTargetEntry(data) {
   const exact = data.days.find((item) => item.date === todayIso);
   if (exact) return exact;
 
-  // Before 2027-01-01, preview the matching month/day in 2027 or Jan 1
-  if (todayIso < "2027-01-01") {
+  if (todayIso < data.days[0].date) {
     return data.days[0];
   }
   return data.days[data.days.length - 1];

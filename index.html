@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>2027 日厝｜每日語錄日曆</title>
+  <title>日厝｜2026–2027 每日語錄日曆</title>
 
   <!-- iOS Web App / PWA -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -26,7 +26,7 @@
     <!-- Top Header -->
     <header class="top-bar">
       <div class="brand-lockup">
-        <span class="brand-year">2027</span>
+        <span id="brandYear" class="brand-year">2026</span>
         <div class="brand-titles">
           <h1>日厝語錄曆</h1>
           <p id="headerSubtitle">Daily Quotes Calendar</p>
@@ -177,11 +177,11 @@
           <!-- Mode & Date Simulation -->
           <div class="panel-card">
             <h3 class="panel-title">解鎖模式與日期設定</h3>
-            <p class="panel-desc">模擬原版「每日依日期解鎖」的儀式感，或開啟自由預覽隨時查看與編輯整年度 365 天。</p>
+            <p class="panel-desc">模擬原版「每日依日期解鎖」的儀式感，或開啟自由預覽隨時查看與編輯 2026 年 12 月至 2027 年底全部 396 天。</p>
             <div class="setting-row">
               <div>
-                <div class="setting-label">依 2027 真實日期解鎖</div>
-                <div class="setting-hint">關閉時可自由瀏覽全年 365 張卡片</div>
+                <div class="setting-label">依真實日期解鎖</div>
+                <div class="setting-hint">關閉時可自由瀏覽 2026/12 至 2027/12 全期卡片</div>
               </div>
               <label class="switch">
                 <input id="toggleDateGate" type="checkbox" />
@@ -191,9 +191,9 @@
             <div class="setting-row">
               <div>
                 <div class="setting-label">測試用基準日期</div>
-                <div class="setting-hint">目前系統為 2026 年，可指定模擬日期測試解鎖效果</div>
+                <div class="setting-hint">可指定模擬日期測試解鎖效果（支援 2026/12 至 2027/12）</div>
               </div>
-              <input id="simDateInput" class="date-input" type="date" min="2027-01-01" max="2027-12-31" />
+              <input id="simDateInput" class="date-input" type="date" min="2026-12-01" max="2027-12-31" />
             </div>
             <div class="inline-btn-row">
               <button id="btnClearSimDate" class="btn-outline" type="button">使用系統真實日期</button>
